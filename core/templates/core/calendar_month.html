@@ -1,0 +1,51 @@
+<div style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
+    <button
+        hx-get="/calendar/?view=month&period={{ prev_month }}"
+        hx-target="#calendar-container"
+        hx-swap="innerHTML"
+        style="background:#eee; color:#333; padding:6px 12px;">← Prev</button>
+    <strong>{{ month_name }}</strong>
+    <button
+        hx-get="/calendar/?view=month&period={{ next_month }}"
+        hx-target="#calendar-container"
+        hx-swap="innerHTML"
+        style="background:#eee; color:#333; padding:6px 12px;">Next →</button>
+</div>
+
+<table style="width:100%; border-collapse:collapse;">
+    <thead>
+        <tr>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Sun</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Mon</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Tue</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Wed</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Thu</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Fri</th>
+            <th style="padding:8px; text-align:center; font-size:12px; color:#999; font-weight:500;">Sat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for week in weeks %}
+        <tr>
+            {% for cell in week %}
+            <td
+                id="cell-{{ cell.date|date:'Y-m-d' }}"
+                style="border:1px solid #eee; padding:8px; text-align:center; min-height:60px; vertical-align:top; cursor:{% if cell.in_month %}pointer{% else %}default{% endif %}; {% if cell.is_today %}background:#f0f8ff;{% endif %} {% if not cell.in_month %}color:#ccc;{% endif %}"
+                {% if cell.in_month %}
+                hx-get="/entries/popup/{{ cell.date|date:'Y-m-d' }}/"
+                hx-target="#popup-container"
+                hx-swap="innerHTML"
+                {% endif %}
+            >
+                <div style="font-size:12px; font-weight:{% if cell.is_today %}700{% else %}400{% endif %};">{{ cell.date.day }}</div>
+                {% if cell.net is not None %}
+                <div style="font-size:11px; margin-top:2px; color:{% if cell.net >= 0 %}#27ae60{% else %}#c0392b{% endif %};">
+                    {% if cell.net >= 0 %}+{% endif %}{{ cell.net }}
+                </div>
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,41 @@
+<form hx-post="{{ form_action }}"
+    {% if entry_id %}hx-target="#entry-row-{{ entry_id }}" hx-swap="outerHTML"{% else %}hx-target="#popup-entry-list" hx-swap="outerHTML"{% endif %}
+    style="margin-top:12px; border-top:1px solid #eee; padding-top:12px;">
+    {% csrf_token %}
+    <input type="hidden" name="date" value="{{ date_str }}">
+    {% if entry_id %}
+    <input type="hidden" name="entry_id" value="{{ entry_id }}">
+    {% endif %}
+
+    <div style="margin-bottom:10px;">
+        {{ form.description }}
+        {% if form.description.errors %}
+        <div class="error">{{ form.description.errors.0 }}</div>
+        {% endif %}
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <div style="flex:1;">
+            {{ form.amount }}
+            {% if form.amount.errors %}
+            <div class="error">{{ form.amount.errors.0 }}</div>
+            {% endif %}
+        </div>
+        <div style="flex:1;">
+            {{ form.type }}
+        </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+        <button type="submit" style="flex:1;">Save</button>
+        {% if entry_id %}
+        <button type="button"
+            hx-get="/entries/row/{{ entry_id }}/"
+            hx-target="#entry-row-{{ entry_id }}"
+            hx-swap="outerHTML"
+            style="flex:1; background:#eee; color:#333;">Cancel</button>
+        {% else %}
+        <button type="button"
+            onclick="document.getElementById('popup-form-container').innerHTML=''"
+            style="flex:1; background:#eee; color:#333;">Cancel</button>
+        {% endif %}
+    </div>
+</form>

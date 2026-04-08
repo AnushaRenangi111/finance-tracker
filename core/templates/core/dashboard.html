@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+    <div class="card" style="padding:16px 24px;">
+        <div style="font-size:13px; color:#777; margin-bottom:4px;">Total Spent — {{ current_month }}</div>
+        <div style="font-size:24px; font-weight:700;">₹{{ total_spent }}</div>
+    </div>
+    <select id="view-switcher" style="padding:8px 12px; border-radius:4px; border:1px solid #ddd; background:white; cursor:pointer;"
+        onchange="switchView(this.value)">
+        <option value="month">Month</option>
+        <option value="week">Week</option>
+        <option value="day">Day</option>
+    </select>
+</div>
+
+<div class="card">
+    <div id="calendar-container"
+        hx-get="/calendar/?view=month&period={{ current_year }}-{{ current_month_num|stringformat:'02d' }}"
+        hx-trigger="load"
+        hx-swap="innerHTML">
+        <p style="color:#999; text-align:center; padding:40px;">Loading calendar...</p>
+    </div>
+</div>
+
+<div id="popup-container"></div>
+
+<script>
+function switchView(viewType) {
+    var today = new Date();
+    var year = today.getFullYear();
+    var month = String(today.getMonth() + 1).padStart(2, '0');
+    var day = String(today.getDate()).padStart(2, '0');
+    var url;
+    if (viewType === 'month') {
+        url = '/calendar/?view=month&period=' + year + '-' + month;
+    } else if (viewType === 'week') {
+        url = '/calendar/?view=week&year=' + year + '&month=' + (today.getMonth() + 1) + '&week=current';
+    } else {
+        url = '/calendar/?view=day&date=' + year + '-' + month + '-' + day;
+    }
+    htmx.ajax('GET', url, {target: '#calendar-container', swap: 'innerHTML'});
+}
+</script>
+
+{% endblock %}

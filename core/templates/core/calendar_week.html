@@ -1,0 +1,37 @@
+<div style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+    <strong>{{ month_name }} — Week {{ week_num }}</strong>
+    <div style="display:flex; gap:8px;">
+        {% if week_num > 1 %}
+        <button hx-get="/calendar/?view=week&year={{ year }}&month={{ month }}&week={{ week_num|add:'-1' }}"
+            hx-target="#calendar-container" hx-swap="innerHTML"
+            style="background:#eee; color:#333; padding:6px 12px;">← Prev week</button>
+        {% endif %}
+        {% if week_num < total_weeks %}
+        <button hx-get="/calendar/?view=week&year={{ year }}&month={{ month }}&week={{ week_num|add:'1' }}"
+            hx-target="#calendar-container" hx-swap="innerHTML"
+            style="background:#eee; color:#333; padding:6px 12px;">Next week →</button>
+        {% endif %}
+    </div>
+</div>
+
+<table style="width:100%; border-collapse:collapse;">
+    <tbody>
+        <tr>
+            {% for cell in week_data %}
+            <td id="cell-{{ cell.date|date:'Y-m-d' }}"
+                style="border:1px solid #eee; padding:12px 8px; text-align:center; cursor:pointer; {% if cell.is_today %}background:#f0f8ff;{% endif %}"
+                hx-get="/entries/popup/{{ cell.date|date:'Y-m-d' }}/"
+                hx-target="#popup-container"
+                hx-swap="innerHTML">
+                <div style="font-size:12px; color:#999;">{{ cell.date|date:'D' }}</div>
+                <div style="font-weight:{% if cell.is_today %}700{% else %}400{% endif %};">{{ cell.date.day }}</div>
+                {% if cell.net is not None %}
+                <div style="font-size:11px; margin-top:4px; color:{% if cell.net >= 0 %}#27ae60{% else %}#c0392b{% endif %};">
+                    {% if cell.net >= 0 %}+{% endif %}{{ cell.net }}
+                </div>
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+    </tbody>
+</table>

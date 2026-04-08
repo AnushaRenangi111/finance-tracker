@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+db.sqlite3
+staticfiles/
+finance_tracker_env/
+.DS_Store
+docs/
+process-notes.md
+DEPLOYMENT.md
